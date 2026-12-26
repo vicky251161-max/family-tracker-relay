@@ -20,6 +20,8 @@ From the `relay` folder, pick a globally-unique app name:
 
     cd family-tracker\relay
     fly launch --name yourname-tracker --region sin --copy-config --yes
+    # set a permanent secret so pairings survive restarts (run once):
+    fly secrets set SECRET=$(node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")
     fly deploy
 
 - Change `yourname-tracker` to something unique.

@@ -26,6 +26,8 @@ permanent `https://...onrender.com` address with WebSocket support.
    - Instance type: **Free**
    - Health Check Path: **/health**
    - (Leave the port alone — Render sets it and the app follows it.)
+   - **Environment Variables → Add:** key `SECRET`, value = a long random string
+     (keep it secret and NEVER change it, or every phone would have to re-pair).
 5. **Create Web Service** and wait ~2–3 min.
 
 Your address appears at the top, e.g.:
@@ -38,4 +40,6 @@ Enter that in the parent app's "Relay server address" (it becomes `wss://` autom
 Push to `main`; Render redeploys automatically (autoDeploy is on).
 
 ## Notes
-- Plan A: no history is stored; a redeploy/restart ends active sessions — pair again after.
+- **SECRET** makes pairings survive restarts and free-tier spin-down — set it once and leave it.
+- Plan A: no location history is stored. Thanks to signed tokens, phones reconnect on their
+  own after the relay wakes or redeploys — no re-pairing needed.
