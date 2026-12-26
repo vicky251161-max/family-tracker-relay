@@ -1,0 +1,9 @@
+{
+  "name": "family-tracker-relay",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Plan A relay: in-memory only, no location history stored.",
+  "scripts": { "start": "node server.js", "test": "node --test" },
+  "dependencies": { "ws": "^8.18.0" }
+}
