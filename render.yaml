@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: family-tracker-relay
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
