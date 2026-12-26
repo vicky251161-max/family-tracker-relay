@@ -9,6 +9,7 @@ const PORT = Number(process.env.PORT || 8099);
 const PAIR_TTL = 10 * 60 * 1000;      // a QR pairing code is valid 10 minutes
 const CHILD_LIMIT = 25;               // children per session
 const STALE_AFTER = 45 * 1000;        // mark a child "lost" after this silence
+const MAX_SESSIONS = 500;             // bound memory against session-spam
 
 const token = () => randomBytes(24).toString('base64url');
 const code = () => randomBytes(5).toString('hex').toUpperCase(); // 10-char one-time code
@@ -50,6 +51,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url === '/health') return send(res, 200, { ok: true, sessions: sessions.size });
 
     if (req.method === 'POST' && url === '/api/session') {
+      if (sessions.size >= MAX_SESSIONS) throw { code: 503, msg: 'Server busy, try again shortly.' };
       const id = randomUUID();
       const session = { parentToken: token(), pairing: { code: code(), expires: Date.now() + PAIR_TTL, used: false },
         children: new Map(), parents: new Set() };
@@ -147,9 +149,13 @@ setInterval(() => {
 
 // Drop empty sessions after a while so memory stays bounded.
 setInterval(() => {
-  for (const [id, s] of sessions)
-    if (!s.parents.size && ![...s.children.values()].some(c => c.online) && Date.now() > s.pairing.expires + 36e5)
-      sessions.delete(id);
+  for (const [id, s] of sessions) {
+    if (s.parents.size) continue;                     // a parent is watching: keep
+    const expired = Date.now() > s.pairing.expires;
+    if (s.children.size === 0 && expired) { sessions.delete(id); continue; }        // abandoned/spam
+    const anyOnline = [...s.children.values()].some(c => c.online);
+    if (!anyOnline && Date.now() > s.pairing.expires + 36e5) sessions.delete(id);   // grace for reconnect
+  }
 }, 60000).unref();
 
 if (process.env.NODE_ENV !== 'test')
